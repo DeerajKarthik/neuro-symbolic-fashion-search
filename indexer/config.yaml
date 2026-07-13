@@ -1,0 +1,76 @@
+# ============================================================================
+# Neuro-Symbolic Fashion Retriever — Central Configuration
+# ============================================================================
+# All paths are relative to the project root unless marked as absolute.
+
+paths:
+  # Raw Fashionpedia data (downloaded via data/download_fashionpedia.py)
+  fashionpedia_root: "data/raw/fashionpedia"
+  annotations_train: "data/raw/fashionpedia/instances_attributes_train2020.json"
+  annotations_val: "data/raw/fashionpedia/instances_attributes_val2020.json"
+  images_train: "data/raw/fashionpedia/train/"
+  images_val: "data/raw/fashionpedia/val/"
+  
+  # Supplementary environment-diverse images (see write-up for justification)
+  supplementary_images: "data/supplementary/images/"
+  supplementary_metadata: "data/supplementary/metadata.json"
+
+  # Index output artifacts
+  attribute_index: "data/indexes/attribute_index.parquet"
+  image_metadata: "data/indexes/image_metadata.parquet"
+  embedding_store: "data/indexes/chroma_embeddings"
+  scene_index: "data/indexes/scene_labels.parquet"
+  style_index: "data/indexes/style_tags.parquet"
+
+models:
+  # CLIP model for dense embeddings and scene pseudo-labeling.
+  # ViT-B/32 is the standard baseline — good speed/quality tradeoff.
+  # For higher quality at the cost of speed, switch to ViT-L/14.
+  clip_model_name: "ViT-B-32"
+  clip_pretrained: "laion2b_s34b_b79k"
+
+retrieval:
+  # Stage 1 (symbolic) — how many candidates to pass to Stage 2
+  stage1_max_candidates: 200
+  
+  # Stage 2 (dense re-rank) — final top-k to return
+  top_k: 10
+
+  # Scoring weights (tuned against the 5 eval queries — see eval/tune_weights.md)
+  alpha: 0.45   # CLIP cosine similarity weight
+  beta: 0.35    # Attribute match fraction weight
+  gamma: 0.20   # Scene match weight
+
+  # Color fuzzy-match threshold (Jaccard similarity on synonym sets)
+  color_fuzzy_threshold: 0.3
+
+scene_labeling:
+  # Scene categories for CLIP zero-shot classification
+  categories:
+    - "office"
+    - "urban_street"
+    - "park"
+    - "home"
+    - "studio"
+    - "runway"
+    - "beach"
+    - "other"
+  
+  # Minimum background variance (entropy) to consider an image as having
+  # a "real" background vs. plain studio. Images below this threshold get
+  # scene_label = "studio" regardless of CLIP prediction.
+  # DESIGN DECISION: This is a heuristic. In production, a dedicated
+  # background segmentation model (e.g., SAM) would be more robust.
+  min_bg_entropy: 3.5
+
+  # Prompt template for CLIP zero-shot scene classification
+  prompt_template: "a photo of a person in {scene_description}"
+  scene_descriptions:
+    office: "a modern office with desks and computers"
+    urban_street: "a city street with buildings and sidewalks"
+    park: "a green park with trees and grass"
+    home: "a home interior with furniture"
+    studio: "a photography studio with a plain background"
+    runway: "a fashion runway show"
+    beach: "a sandy beach near the ocean"
+    other: "an indoor or outdoor setting"
