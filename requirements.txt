@@ -1,0 +1,29 @@
+# Core ML / Vision
+torch>=2.0.0
+torchvision>=0.15.0
+open-clip-torch>=2.24.0
+Pillow>=10.0.0
+
+# Indexing & Storage
+chromadb>=0.4.0
+pandas>=2.0.0
+pyarrow>=14.0.0
+
+# Annotation parsing
+pycocotools>=2.0.7
+
+# Data download & processing
+gdown>=5.0.0
+requests>=2.31.0
+tqdm>=4.66.0
+
+# Eval / Visualization
+matplotlib>=3.8.0
+numpy>=1.24.0
+scipy>=1.11.0
+
+# Config
+pyyaml>=6.0.1
+
+# LLM query parsing (lightweight — uses local rule-based fallback if no API key)
+# openai>=1.0.0  # Optional: uncomment if using OpenAI for query parsing
